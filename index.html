@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>QR Code <span class="title-accent">Generator</span></h1>
+            <p class="subtitle">Transform URLs and contact info into scannable QR codes instantly</p>
+        </div>
+        
+        <div class="content-grid">
+            <div class="form-section">
+                <!-- Tab Navigation -->
+                <div class="tab-navigation">
+                    <button class="tab-button active" data-tab="url">URL</button>
+                    <button class="tab-button" data-tab="contact">Contact</button>
+                </div>
+
+                <!-- Tab Panels -->
+                <div class="tab-panels">
+                    <!-- URL Tab Panel -->
+                    <div class="tab-panel active" data-panel="url">
+                        <div class="input-group">
+                            <label for="urlInput">Enter URL</label>
+                            <input 
+                                type="url" 
+                                id="urlInput" 
+                                placeholder="https://example.com" 
+                                value=""
+                                autocomplete="url"
+                            >
+                            <div class="error-message" id="urlErrorMessage">Please enter a valid URL</div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="urlDescriptionInput">
+                                Description
+                                <span class="optional-label">(optional)</span>
+                            </label>
+                            <textarea 
+                                id="urlDescriptionInput" 
+                                placeholder="Add a description that will appear below the QR code (e.g., 'Scan to visit our website')"
+                                maxlength="100"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Contact Tab Panel -->
+                    <div class="tab-panel" data-panel="contact">
+                        <div class="input-group">
+                            <label for="contactName">Full Name</label>
+                            <input 
+                                type="text" 
+                                id="contactName" 
+                                placeholder="John Doe"
+                            >
+                            <div class="error-message" id="contactErrorMessage">Please enter at least a name</div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="contactPhone">
+                                Phone Number
+                                <span class="optional-label">(optional)</span>
+                            </label>
+                            <input 
+                                type="tel" 
+                                id="contactPhone" 
+                                placeholder="+1 (555) 123-4567"
+                            >
+                        </div>
+
+                        <div class="input-group">
+                            <label for="contactEmail">
+                                Email Address
+                                <span class="optional-label">(optional)</span>
+                            </label>
+                            <input 
+                                type="email" 
+                                id="contactEmail" 
+                                placeholder="john.doe@example.com"
+                            >
+                        </div>
+
+                        <div class="input-group">
+                            <label for="contactOrganization">
+                                Organization
+                                <span class="optional-label">(optional)</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="contactOrganization" 
+                                placeholder="Company Name"
+                            >
+                        </div>
+
+                        <div class="input-group">
+                            <label for="contactAddress">
+                                Address
+                                <span class="optional-label">(optional)</span>
+                            </label>
+                            <textarea 
+                                id="contactAddress" 
+                                placeholder="123 Main Street&#10;City, State 12345&#10;Country"
+                                rows="3"
+                                maxlength="200"
+                            ></textarea>
+                            <div class="char-count" id="addressCharCount">0/200 characters</div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="contactWebsite">
+                                Website
+                                <span class="optional-label">(optional)</span>
+                            </label>
+                            <input 
+                                type="url" 
+                                id="contactWebsite" 
+                                placeholder="https://www.example.com"
+                            >
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="generateQR()" id="generateBtn">
+                    Generate QR Code
+                </button>
+                
+                <div class="customization-section" id="customizationSection">
+                    <div class="customization-header" onclick="toggleCustomization()">
+                        <h3>Customize Appearance</h3>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="customization-content">
+                        <!-- Customization Tabs -->
+                        <div class="customization-tabs">
+                            <button class="customization-tab-button active" data-custom-tab="basic">Basic</button>
+                            <button class="customization-tab-button" data-custom-tab="patterns">Patterns</button>
+                            <button class="customization-tab-button" data-custom-tab="logo">Logo</button>
+                        </div>
+
+                        <!-- Tab Panels -->
+                        <div class="customization-tab-panels">
+                            <!-- Basic Tab Panel -->
+                            <div class="customization-tab-panel active" data-custom-panel="basic">
+                                <div class="customization-grid">
+                                    <div class="input-group">
+                                        <label for="qrColorDark">QR Code Color</label>
+                                        <div class="color-input-group">
+                                            <div class="color-preview" id="qrColorDarkPreview" style="background: #000000;" onclick="document.getElementById('qrColorDark').click()"></div>
+                                            <input type="color" id="qrColorDark" value="#000000">
+                                            <span style="color: #64748b; font-size: 0.9em;">Foreground</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group">
+                                        <label for="qrColorLight">Background Color</label>
+                                        <div class="color-input-group">
+                                            <div class="color-preview" id="qrColorLightPreview" style="background: #ffffff;" onclick="document.getElementById('qrColorLight').click()"></div>
+                                            <input type="color" id="qrColorLight" value="#ffffff">
+                                            <span style="color: #64748b; font-size: 0.9em;">Background</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group">
+                                        <label for="descriptionColor">Text Color</label>
+                                        <div class="color-input-group">
+                                            <div class="color-preview" id="descriptionColorPreview" style="background: #1a1b23;" onclick="document.getElementById('descriptionColor').click()"></div>
+                                            <input type="color" id="descriptionColor" value="#1a1b23">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group">
+                                        <label for="frameColor">Frame Color</label>
+                                        <div class="color-input-group">
+                                            <div class="color-preview" id="frameColorPreview" style="background: #ffffff;" onclick="document.getElementById('frameColor').click()"></div>
+                                            <input type="color" id="frameColor" value="#ffffff">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group">
+                                        <label for="descriptionSize">Text Size</label>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <input 
+                                                type="range" 
+                                                id="descriptionSize" 
+                                                min="12" 
+                                                max="32" 
+                                                value="18" 
+                                                style="flex: 1; height: 6px; background: #2d3748; border-radius: 3px; outline: none; -webkit-appearance: none;"
+                                            >
+                                            <span id="descriptionSizeValue" style="color: #64748b; font-size: 0.9em; min-width: 35px;">18px</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group">
+                                        <label for="descriptionWeight">Text Weight</label>
+                                        <select class="select-input" id="descriptionWeight">
+                                            <option value="normal">Normal</option>
+                                            <option value="bold" selected>Bold</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="input-group">
+                                        <label for="cornerRadius">Corner Radius</label>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <input 
+                                                type="range" 
+                                                id="cornerRadius" 
+                                                min="0" 
+                                                max="50" 
+                                                value="0" 
+                                                style="flex: 1; height: 6px; background: #2d3748; border-radius: 3px; outline: none; -webkit-appearance: none;"
+                                            >
+                                            <span id="cornerRadiusValue" style="color: #64748b; font-size: 0.9em; min-width: 35px;">0px</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group">
+                                        <label>Border Style</label>
+                                        <select class="select-input" id="borderStyle">
+                                            <option value="none" selected>No Border</option>
+                                            <option value="solid">Solid</option>
+                                            <option value="dashed">Dashed</option>
+                                            <option value="dotted">Dotted</option>
+                                            <option value="decorative">Decorative</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="input-group" id="borderColorGroup" style="display: none;">
+                                        <label for="borderColor">Border Color</label>
+                                        <div class="color-input-group">
+                                            <div class="color-preview" id="borderColorPreview" style="background: #3b82f6;" onclick="document.getElementById('borderColor').click()"></div>
+                                            <input type="color" id="borderColor" value="#3b82f6">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group" id="borderWidthGroup" style="display: none;">
+                                        <label for="borderWidth">Border Width</label>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <input type="range" id="borderWidth" min="1" max="10" value="3" style="flex: 1;">
+                                            <span id="borderWidthValue" style="color: #64748b; font-size: 0.9em; min-width: 35px;">3px</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Patterns Tab Panel -->
+                            <div class="customization-tab-panel" data-custom-panel="patterns">
+                                <div class="customization-grid">
+                                    <div class="input-group">
+                                        <label>Fill Type</label>
+                                        <select class="select-input" id="fillType">
+                                            <option value="solid" selected>Solid Color</option>
+                                            <option value="gradient">Gradient</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="input-group" id="gradientControls" style="display: none;">
+                                        <label>Gradient Type</label>
+                                        <select class="select-input" id="gradientType">
+                                            <option value="linear" selected>Linear</option>
+                                            <option value="radial">Radial</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="input-group gradient-colors" id="gradientColor1Group" style="display: none;">
+                                        <label for="gradientColor1">Start Color</label>
+                                        <div class="color-input-group">
+                                            <div class="color-preview" id="gradientColor1Preview" style="background: #3b82f6;" onclick="document.getElementById('gradientColor1').click()"></div>
+                                            <input type="color" id="gradientColor1" value="#3b82f6">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group gradient-colors" id="gradientColor2Group" style="display: none;">
+                                        <label for="gradientColor2">End Color</label>
+                                        <div class="color-input-group">
+                                            <div class="color-preview" id="gradientColor2Preview" style="background: #1d4ed8;" onclick="document.getElementById('gradientColor2').click()"></div>
+                                            <input type="color" id="gradientColor2" value="#1d4ed8">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group" id="gradientAngleGroup" style="display: none;">
+                                        <label for="gradientAngle">Gradient Angle</label>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <input type="range" id="gradientAngle" min="0" max="360" value="45" style="flex: 1;">
+                                            <span id="gradientAngleValue" style="color: #64748b; font-size: 0.9em; min-width: 35px;">45°</span>
+                                        </div>
+                                    </div>
+                                    
+
+                                    <div class="input-group gradient-presets" id="gradientPresetsGroup" style="display: none;">
+                                        <label>Gradient Presets</label>
+                                        <div class="gradient-presets-grid">
+                                            <div class="gradient-preset" data-preset="sunset" style="background: linear-gradient(45deg, #ff6b6b, #feca57);"></div>
+                                            <div class="gradient-preset" data-preset="ocean" style="background: linear-gradient(45deg, #667eea, #764ba2);"></div>
+                                            <div class="gradient-preset" data-preset="neon" style="background: linear-gradient(45deg, #00f2fe, #4facfe);"></div>
+                                            <div class="gradient-preset" data-preset="purple" style="background: linear-gradient(45deg, #a855f7, #ec4899);"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Logo Tab Panel -->
+                            <div class="customization-tab-panel" data-custom-panel="logo">
+                                <div class="customization-grid">
+                                    <div class="input-group logo-upload-group">
+                                        <label>Upload Logo</label>
+                                        <div class="file-upload-area" id="logoUploadArea">
+                                            <div class="upload-content">
+                                                <div class="upload-icon">+</div>
+                                                <p>Drop image here or click to browse</p>
+                                                <small>PNG, JPG, SVG • Max 2MB • Transparent backgrounds supported</small>
+                                            </div>
+                                            <input type="file" id="logoUpload" accept="image/*" style="display: none;">
+                                        </div>
+                                        <div class="logo-preview" id="logoPreview" style="display: none;">
+                                            <img id="logoPreviewImg" alt="Logo preview">
+                                            <button class="remove-logo-btn" id="removeLogo">×</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group">
+                                        <label for="logoSize">Logo Size</label>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <input type="range" id="logoSize" min="10" max="40" value="20" style="flex: 1;">
+                                            <span id="logoSizeValue" style="color: #64748b; font-size: 0.9em; min-width: 35px;">20%</span>
+                                        </div>
+                                        <small style="color: #64748b; margin-top: 4px;">Larger logos may reduce QR code scannability</small>
+                                    </div>
+                                    
+                                    <div class="input-group">
+                                        <label>Logo Frame</label>
+                                        <select class="select-input" id="logoFrame">
+                                            <option value="none" selected>No Frame</option>
+                                            <option value="circle">Circle</option>
+                                            <option value="square">Square</option>
+                                            <option value="rounded">Rounded Square</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="input-group" id="logoFrameColorGroup" style="display: none;">
+                                        <label for="logoFrameColor">Frame Color</label>
+                                        <div class="color-input-group">
+                                            <div class="color-preview" id="logoFrameColorPreview" style="background: #ffffff;" onclick="document.getElementById('logoFrameColor').click()"></div>
+                                            <input type="color" id="logoFrameColor" value="#ffffff">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="input-group" id="logoFrameSizeGroup" style="display: none;">
+                                        <label for="logoFrameSize">Frame Width</label>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <input 
+                                                type="range" 
+                                                id="logoFrameSize" 
+                                                min="20" 
+                                                max="100" 
+                                                value="32" 
+                                                style="flex: 1; height: 6px; background: #2d3748; border-radius: 3px; outline: none; -webkit-appearance: none;"
+                                            >
+                                            <span id="logoFrameSizeValue" style="color: #64748b; font-size: 0.9em; min-width: 35px;">32px</span>
+                                        </div>
+                                        <small style="color: #64748b; margin-top: 4px;">Controls the total size of the frame background (independent of logo size)</small>
+                                    </div>
+
+                                    <div class="input-group">
+                                        <label>Quick Icons</label>
+                                        <div class="icon-library">
+                                            <div class="icon-option" data-icon="github">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                                </svg>
+                                            </div>
+                                            <div class="icon-option" data-icon="email">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                                                </svg>
+                                            </div>
+                                            <div class="icon-option" data-icon="linkedin">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                                                </svg>
+                                            </div>
+                                            <div class="icon-option" data-icon="instagram">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                                                </svg>
+                                            </div>
+                                            <div class="icon-option" data-icon="youtube">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                                                </svg>
+                                            </div>
+                                            <div class="icon-option" data-icon="whatsapp">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.488"/>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Reset Button -->
+                        <div class="customization-actions">
+                            <button class="reset-btn" onclick="resetCustomization()">
+                                Reset to Defaults
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qr-container empty" id="qrContainer">
+                <div class="qr-content">
+                    <div class="qr-display-wrapper">
+                        <div id="qrcode"></div>
+                        <div class="qr-description" id="qrDescription"></div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-secondary" onclick="downloadQR()">
+                            Download
+                        </button>
+                        <button class="btn-secondary" onclick="copyQR()">
+                            Copy
+                        </button>
+                    </div>
+                    <div class="success-message" id="successMessage">
+                        Success: QR code copied to clipboard!
+                    </div>
+                    <div class="qr-info">
+                        Tip: The QR code includes a white frame and your description for easy sharing
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden canvas for generating export image -->
+    <canvas id="exportCanvas"></canvas>
+
+    <!-- JavaScript modules -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

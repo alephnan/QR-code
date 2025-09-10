@@ -1,0 +1,4 @@
+# Ignore demo and meta files
+/OtherData/
+AGENTS.md
+CLAUDE.md
