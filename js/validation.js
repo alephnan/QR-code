@@ -142,20 +142,17 @@ export class ValidationManager {
             };
         }
         
-        // Validate website URL if provided
-        let validatedWebsite = contactWebsite;
-        if (contactWebsite && !this.isValidURL(contactWebsite)) {
-            return {
-                success: false,
-                errorMessage: 'Please enter a valid website URL',
-                errorElementId: 'contactErrorMessage',
-                inputToFocus: 'contactWebsite'
-            };
-        }
-        
+        // Normalize website URL if possible but do not block on invalid formats
+        let normalizedWebsite = contactWebsite;
         if (contactWebsite) {
-            validatedWebsite = this.isValidURL(contactWebsite);
-            document.getElementById('contactWebsite').value = validatedWebsite;
+            const possibleURL = this.isValidURL(contactWebsite);
+            if (possibleURL) {
+                normalizedWebsite = possibleURL;
+                const websiteInput = document.getElementById('contactWebsite');
+                if (websiteInput) {
+                    websiteInput.value = normalizedWebsite;
+                }
+            }
         }
         
         // Generate vCard
@@ -165,7 +162,7 @@ export class ValidationManager {
             email: contactEmail,
             organization: contactOrganization,
             address: contactAddress,
-            website: validatedWebsite
+            website: normalizedWebsite
         };
         
         const qrText = this.generateVCard(contactData);

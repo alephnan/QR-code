@@ -67,12 +67,31 @@ class QRCodeApp {
     }
 
     setupErrorClearingListeners() {
-        document.getElementById('urlInput').addEventListener('input', () => {
-            document.getElementById('urlErrorMessage').style.display = 'none';
-        });
+        const urlInput = document.getElementById('urlInput');
+        const urlError = document.getElementById('urlErrorMessage');
+        if (urlInput && urlError) {
+            urlInput.addEventListener('input', () => {
+                urlError.style.display = 'none';
+            });
+        }
 
-        document.getElementById('contactName').addEventListener('input', () => {
-            document.getElementById('contactErrorMessage').style.display = 'none';
+        const contactError = document.getElementById('contactErrorMessage');
+        const contactInputs = [
+            'contactName',
+            'contactPhone',
+            'contactEmail',
+            'contactOrganization',
+            'contactAddress',
+            'contactWebsite'
+        ];
+
+        contactInputs.forEach(inputId => {
+            const input = document.getElementById(inputId);
+            if (input && contactError) {
+                input.addEventListener('input', () => {
+                    contactError.style.display = 'none';
+                });
+            }
         });
     }
 
