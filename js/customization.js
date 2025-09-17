@@ -798,15 +798,16 @@ export class CustomizationManager {
         
         // Update description if it exists
         if (currentQRData && currentQRData.description) {
-            // Update content with line break support
-            const description = currentQRData.description.replace(/\n/g, '<br>');
-            qrDescriptionDiv.innerHTML = description;
-            
+            qrDescriptionDiv.textContent = currentQRData.description;
+
             // Apply dynamic styling based on customization
             qrDescriptionDiv.style.color = this.settings.descriptionColor;
             qrDescriptionDiv.style.fontSize = this.settings.descriptionSize + 'px';
             qrDescriptionDiv.style.fontWeight = this.settings.descriptionWeight;
             qrDescriptionDiv.style.display = 'block';
+        } else if (qrDescriptionDiv) {
+            qrDescriptionDiv.textContent = '';
+            qrDescriptionDiv.style.display = 'none';
         }
     }
 
